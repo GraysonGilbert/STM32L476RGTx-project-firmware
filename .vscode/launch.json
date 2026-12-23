@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flash & Debug STM32L476 (SWD)",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/stm32-debug/project_firmware.elf",
+      "request": "launch",
+      "type": "cortex-debug",
+      "servertype": "openocd",
+      "gdbPath": "gdb-multiarch",
+      "device": "STM32L476RG",
+      "configFiles": [
+        "interface/stlink.cfg",
+        "target/stm32l4x.cfg"
+      ],
+      "openOCDLaunchCommands": [
+        "reset_config none"
+      ],
+      "runToEntryPoint": "main"
+    }
+  ]
+}
