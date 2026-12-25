@@ -26,6 +26,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     app/app_main.cpp
     bsp/stm32_spi_bus.cpp
     bsp/stm32_delay.cpp
+    bsp/stm32_i2c_bus.cpp
 )
 
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
