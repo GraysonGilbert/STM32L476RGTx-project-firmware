@@ -19,20 +19,30 @@ void app_main(void) {
     drivers::Bmi270 imu(imu_spi, delay);
 
     volatile hal::BusStatus init_status = imu.init();
+    volatile hal::BusStatus cfg_status =
+        (init_status == hal::BusStatus::Ok) ? imu.configure() : init_status;
 
-    uint8_t internal_status_raw = 0;
-    volatile hal::BusStatus status_read = imu.readInternalStatus(internal_status_raw);
-    volatile uint8_t internal_status = internal_status_raw;
+    if (cfg_status != hal::BusStatus::Ok) {
+        // Fast blink (100 ms) indicates init() or configure() failed
+        for (;;) {
+            HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_8);
+            osDelay(100);
+        }
+    }
 
-    const bool imu_ok = (init_status == hal::BusStatus::Ok) &&
-                        (status_read == hal::BusStatus::Ok) &&
-                        ((internal_status & 0x0FU) == 0x01U);
-
-    // Slow blink (500 ms) = 8 KB config verified (init_ok); fast blink (100 ms) = init failed
-    const uint32_t blink_ms = imu_ok ? 500U : 100U;
+    drivers::Bmi270::Sample sample{};
+    volatile uint32_t sample_count = 0;
+    uint32_t blink_ticks = 0;
 
     for (;;) {
-        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_8);
-        osDelay(blink_ms);
+        volatile hal::BusStatus read_status = imu.readSample(sample);
+        ++sample_count;  // Set breakpoint here to inspect live readings
+
+        if (read_status == hal::BusStatus::Ok && ++blink_ticks >= 10U) {
+            blink_ticks = 0;
+            HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_8);
+        }
+
+        osDelay(50);
     }
 }
